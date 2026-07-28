@@ -1,0 +1,425 @@
+/* ==========================================================
+   AUTH PAGES — Login / Register / Password reset
+   Palette : Bleu profond #0f172a | Bleu #2563eb | Cyan #22d3ee
+   ========================================================== */
+
+:root {
+    --auth-navy: #0f172a;
+    --auth-blue: #2563eb;
+    --auth-cyan: #22d3ee;
+    --auth-text: #1e293b;
+    --auth-text-muted: #64748b;
+    --auth-white: #ffffff;
+    --auth-error: #dc2626;
+    --auth-error-bg: #fef2f2;
+    --auth-success: #16a34a;
+    --auth-success-bg: #f0fdf4;
+    --auth-radius: 20px;
+    --auth-radius-sm: 14px;
+}
+
+.auth-body {
+    margin: 0;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    background: var(--auth-navy);
+}
+
+.auth-body.is-rtl {
+    font-family: 'Tajawal', sans-serif;
+}
+
+/* ---------- Layout général : image + carte ---------- */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+}
+
+.auth-hero {
+    flex: 1.1;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    padding: 60px;
+}
+
+.auth-hero-overlay {
+    position: absolute;
+    inset: 0;
+    /* Overlay renforcé : la photo reste visible en haut, s'assombrit franchement en bas
+       pour garantir la lisibilité du texte, quelle que soit la photo utilisée. */
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.55) 55%, rgba(9, 14, 26, 0.94) 100%);
+}
+
+.auth-hero-content {
+    position: relative;
+    color: var(--auth-white);
+    max-width: 460px;
+    /* Panneau solide derrière le texte : lisible même si la photo est claire à cet endroit */
+    background: rgba(9, 14, 26, 0.55);
+    backdrop-filter: blur(6px);
+    border-inline-start: 3px solid var(--auth-cyan);
+    border-radius: 0 16px 16px 0;
+    padding: 24px 28px;
+}
+
+.is-rtl .auth-hero-content {
+    border-inline-start: none;
+    border-inline-end: 3px solid var(--auth-cyan);
+    border-radius: 16px 0 0 16px;
+}
+
+.auth-hero-content h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.25;
+    color: var(--auth-white);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.auth-hero-content p {
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.5;
+}
+
+.auth-form-side {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--auth-navy);
+    padding: 32px;
+}
+
+/* ---------- Carte flottante (glassmorphism léger) ---------- */
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    border-radius: var(--auth-radius);
+    padding: 44px 38px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
+    animation: authCardIn 0.5s ease;
+}
+
+@keyframes authCardIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.auth-logo {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.auth-logo img {
+    height: 48px;
+}
+
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.auth-brand-badge {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--auth-blue), var(--auth-cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--auth-white);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+}
+
+.auth-brand-badge svg {
+    width: 24px;
+    height: 24px;
+}
+
+.auth-brand-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.auth-brand-text strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--auth-navy);
+    line-height: 1.2;
+}
+
+.auth-brand-text span {
+    font-size: 0.75rem;
+    color: var(--auth-blue);
+    font-weight: 500;
+}
+
+.auth-title {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--auth-navy);
+    margin: 0 0 6px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: var(--auth-text-muted);
+    font-size: 0.92rem;
+    margin: 0 0 28px;
+}
+
+/* ---------- Alertes ---------- */
+.auth-alert {
+    border-radius: var(--auth-radius-sm);
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+}
+
+.auth-alert-error {
+    background: var(--auth-error-bg);
+    color: var(--auth-error);
+}
+
+.auth-alert-error ul {
+    margin: 0;
+    padding-inline-start: 18px;
+}
+
+.auth-alert-success {
+    background: var(--auth-success-bg);
+    color: var(--auth-success);
+}
+
+/* ---------- Champs avec icône ---------- */
+.input-group {
+    position: relative;
+    margin-bottom: 18px;
+}
+
+.input-icon {
+    position: absolute;
+    inset-inline-start: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: var(--auth-text-muted);
+    pointer-events: none;
+}
+
+.input-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.input-field {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px 14px 46px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: var(--auth-radius-sm);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--auth-text);
+    background: #f8fafc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.is-rtl .input-field {
+    padding: 14px 46px 14px 16px;
+}
+
+.input-field:focus {
+    outline: none;
+    border-color: var(--auth-blue);
+    background: var(--auth-white);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.input-toggle {
+    position: absolute;
+    inset-inline-end: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: none;
+    color: var(--auth-text-muted);
+    cursor: pointer;
+    padding: 0;
+}
+
+.input-toggle svg {
+    width: 100%;
+    height: 100%;
+}
+
+.input-toggle.is-visible {
+    color: var(--auth-blue);
+}
+
+/* ---------- Indicateur de force du mot de passe ---------- */
+.password-strength {
+    margin: -8px 0 18px;
+}
+
+.password-strength-bars {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.password-strength-bars span {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: #e2e8f0;
+    transition: background 0.25s ease;
+}
+
+.password-strength small {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* ---------- Note d'info (ex: vérification email requise) ---------- */
+.auth-note {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--auth-text-muted);
+    margin: 4px 0 20px;
+}
+
+/* ---------- Ligne "se souvenir" / "mot de passe oublié" ---------- */
+.auth-form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    font-size: 0.85rem;
+}
+
+.auth-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--auth-text-muted);
+    cursor: pointer;
+}
+
+.auth-checkbox input {
+    accent-color: var(--auth-blue);
+    width: 16px;
+    height: 16px;
+}
+
+.auth-link-muted {
+    color: var(--auth-blue);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-link-muted:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Bouton dégradé ---------- */
+.auth-btn-primary {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: var(--auth-radius-sm);
+    background: linear-gradient(135deg, var(--auth-blue), var(--auth-cyan));
+    color: var(--auth-white);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+}
+
+.auth-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(37, 99, 235, 0.4);
+}
+
+.auth-btn-primary:active {
+    transform: translateY(0);
+}
+
+/* ---------- Séparateur ---------- */
+.auth-divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 24px 0;
+    color: var(--auth-text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+}
+
+.auth-divider span {
+    padding: 0 14px;
+}
+
+/* ---------- Lien bas de carte ---------- */
+.auth-switch {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--auth-text-muted);
+    margin: 0;
+}
+
+.auth-switch a {
+    color: var(--auth-blue);
+    font-weight: 600;
+    text-decoration: none;
+    margin-inline-start: 4px;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .auth-hero {
+        display: none;
+    }
+    .auth-form-side {
+        background: linear-gradient(160deg, var(--auth-navy), #1e3a5f);
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 32px 24px;
+        border-radius: var(--auth-radius-sm);
+    }
+}

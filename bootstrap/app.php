@@ -11,7 +11,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Aliases pour les middlewares (utilisés dans les routes)
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+            'role' => \App\Http\Middleware\CheckRole::class,  // ← AJOUTE CECI SI CE N'EST PAS DÉJÀ FAIT
+        ]);
+
+        // Middleware appliqués à TOUTES les requêtes web
+        $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,  // ← AJOUTE CECI
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

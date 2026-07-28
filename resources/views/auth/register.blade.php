@@ -1,52 +1,224 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
+@php
+    $locale = app()->getLocale();
+    $isAr = $locale === 'ar';
+@endphp
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+<!DOCTYPE html>
+<html lang="{{ $locale }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $isAr ? 'إنشاء حساب' : 'Créer un compte' }}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+</head>
+<body class="auth-body {{ $isAr ? 'is-rtl' : '' }}">
+
+    <div class="auth-page">
+
+        <div class="auth-hero" style="background-image: url('{{ asset('images/auth-hero.jpg') }}');">
+            <div class="auth-hero-overlay"></div>
+            <div class="auth-hero-content">
+                <h2>{{ $isAr ? 'انضم إلى آلاف الطلاب' : 'Rejoins des milliers d\'étudiants' }}</h2>
+                <p>{{ $isAr ? 'دروس، تمارين وتصحيحات مع أفضل الأساتذة' : 'Cours, exercices et corrections avec les meilleurs professeurs' }}</p>
+            </div>
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <div class="auth-form-side">
+            <div class="auth-card">
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+                <div class="auth-brand">
+                    <div class="auth-brand-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+                            <path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>
+                        </svg>
+                    </div>
+                    <div class="auth-brand-text">
+                        <strong>{{ config('app.name', 'Plateforme') }}</strong>
+                        <span>{{ $isAr ? 'تعلّم بذكاء، انجح بثقة' : 'Apprends avec intelligence, réussis avec confiance' }}</span>
+                    </div>
+                </div>
 
-            <x-text-input id="password" class="block mt-1 w-full"
+                <h1 class="auth-title">{{ $isAr ? 'إنشاء حساب' : 'Créer un compte' }}</h1>
+                <p class="auth-subtitle">
+                    {{ $isAr ? 'انضم إلى المنصة كطالب' : "Rejoins la plateforme en tant qu'étudiant" }}
+                </p>
+
+                @if ($errors->any())
+                    <div class="auth-alert auth-alert-error">
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('register') }}" class="auth-form" id="registerForm">
+                    @csrf
+
+                    {{-- Nom complet --}}
+                    <div class="input-group">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            name="name"
+                            id="name"
+                            value="{{ old('name') }}"
+                            class="input-field"
+                            placeholder="{{ $isAr ? 'مثال: سارة بن علي' : 'Ex : Sarah Benali' }}"
+                            required
+                            autofocus
+                            autocomplete="name"
+                        >
+                    </div>
+
+                    {{-- Email --}}
+                    <div class="input-group">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 6l-10 7L2 6"/>
+                                <path d="M2 6h20v12H2z"/>
+                            </svg>
+                        </span>
+                        <input
+                            type="email"
+                            name="email"
+                            id="email"
+                            value="{{ old('email') }}"
+                            class="input-field"
+                            placeholder="{{ $isAr ? 'البريد الإلكتروني' : 'Adresse email' }}"
+                            required
+                            autocomplete="username"
+                        >
+                    </div>
+
+                    {{-- Mot de passe --}}
+                    <div class="input-group">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            </svg>
+                        </span>
+                        <input
                             type="password"
                             name="password"
-                            required autocomplete="new-password" />
+                            id="password"
+                            class="input-field"
+                            placeholder="{{ $isAr ? 'كلمة المرور' : 'Mot de passe' }}"
+                            required
+                            autocomplete="new-password"
+                            oninput="updatePasswordStrength(this.value)"
+                        >
+                        <button type="button" class="input-toggle" onclick="togglePassword('password', this)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+                    {{-- Indicateur de force --}}
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="password-strength-bars">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                        <small id="passwordStrengthLabel"></small>
+                    </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
+                    {{-- Confirmation --}}
+                    <div class="input-group">
+                        <span class="input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            </svg>
+                        </span>
+                        <input
                             type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
+                            name="password_confirmation"
+                            id="password_confirmation"
+                            class="input-field"
+                            placeholder="{{ $isAr ? 'تأكيد كلمة المرور' : 'Confirmer le mot de passe' }}"
+                            required
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="input-toggle" onclick="togglePassword('password_confirmation', this)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                    <button type="submit" class="auth-btn-primary">
+                        {{ $isAr ? 'إنشاء حسابي' : 'Créer mon compte' }}
+                    </button>
+
+                    <p class="auth-note">
+                        {{ $isAr
+                            ? 'سيتعين عليك تفعيل حسابك عبر البريد الإلكتروني.'
+                            : 'Ton compte devra être vérifié par email avant utilisation.' }}
+                    </p>
+
+                    <div class="auth-divider">
+                        <span>{{ $isAr ? 'أو' : 'OU' }}</span>
+                    </div>
+
+                    <p class="auth-switch">
+                        {{ $isAr ? 'لديك حساب بالفعل؟' : 'Déjà un compte ?' }}
+                        <a href="{{ route('login') }}">{{ $isAr ? 'تسجيل الدخول' : 'Se connecter' }}</a>
+                    </p>
+                </form>
+            </div>
         </div>
+    </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
+    <script>
+        function togglePassword(fieldId, btn) {
+            const field = document.getElementById(fieldId);
+            field.type = field.type === 'password' ? 'text' : 'password';
+            btn.classList.toggle('is-visible');
+        }
 
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+        function updatePasswordStrength(value) {
+            const bars = document.querySelectorAll('#passwordStrength .password-strength-bars span');
+            const label = document.getElementById('passwordStrengthLabel');
+
+            let score = 0;
+            if (value.length >= 8) score++;
+            if (/[A-Z]/.test(value) && /[a-z]/.test(value)) score++;
+            if (/\d/.test(value)) score++;
+            if (/[^A-Za-z0-9]/.test(value)) score++;
+
+            const levels = [
+                { color: '#e2e8f0', text: '' },
+                { color: '#dc2626', text: '{{ $isAr ? "ضعيفة" : "Faible" }}' },
+                { color: '#f59e0b', text: '{{ $isAr ? "متوسطة" : "Moyen" }}' },
+                { color: '#22c55e', text: '{{ $isAr ? "جيدة" : "Bon" }}' },
+                { color: '#16a34a', text: '{{ $isAr ? "ممتازة" : "Excellent" }}' },
+            ];
+
+            const current = value.length === 0 ? levels[0] : levels[score];
+
+            bars.forEach((bar, i) => {
+                bar.style.background = i < score ? current.color : '#e2e8f0';
+            });
+            label.textContent = current.text;
+            label.style.color = current.color;
+        }
+    </script>
+</body>
+</html>

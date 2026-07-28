@@ -28,6 +28,18 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        // Redirection selon le rôle de l'utilisateur
+        $user = Auth::user();
+
+        if ($user->role === 'admin') {
+            return redirect()->intended(route('admin.dashboard', absolute: false));
+        } elseif ($user->role === 'professeur') {
+            return redirect()->intended(route('professeur.dashboard', absolute: false));
+        } elseif ($user->role === 'etudiant') {
+            return redirect()->intended(route('etudiant.dashboard', absolute: false));
+        }
+
+        // Par défaut (si aucun rôle correspond)
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

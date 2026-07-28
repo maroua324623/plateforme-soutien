@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Support\Facades\Storage;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, MustVerifyEmailTrait;
 
     protected $fillable = [
         'name',
@@ -20,7 +22,7 @@ class User extends Authenticatable
         'photo',
         'phone',
         'bio',
-        'avatar',  // ← AJOUTER CETTE LIGNE
+        'avatar',
         'level_id',
         'stream_id',
         'school_year',
@@ -40,46 +42,47 @@ class User extends Authenticatable
     }
 
     // ========== VÉRIFICATION DES RÔLES ==========
-    public function isAdmin()
+    public function isAdmin(): bool
     {
         return $this->role === 'admin';
     }
 
-    public function isProfesseur()
+    public function isProfesseur(): bool
     {
         return $this->role === 'professeur';
     }
 
-    public function isEtudiant()
+    public function isEtudiant(): bool
     {
         return $this->role === 'etudiant';
     }
 
-    // ========== RELATIONS ==========
+    // ========== RELATIONS (Maroua) ==========
     public function videos()
     {
-        return $this->hasMany(\App\Models\Video::class, 'professor_id');
+        return $this->hasMany(Video::class, 'professor_id');
     }
 
     public function homeworks()
     {
-        return $this->hasMany(\App\Models\Homework::class, 'professor_id');
+        return $this->hasMany(Homework::class, 'professor_id');
     }
 
     public function submissions()
     {
-        return $this->hasMany(\App\Models\HomeworkSubmission::class, 'student_id');
+        return $this->hasMany(HomeworkSubmission::class, 'student_id');
     }
 
     public function comments()
     {
-        return $this->hasMany(\App\Models\Comment::class);
+        return $this->hasMany(Comment::class);
     }
 
     public function notifications()
     {
-        return $this->hasMany(\App\Models\Notification::class);
+        return $this->hasMany(Notification::class);
     }
+
     public function schoolClass()
     {
         return $this->belongsTo(SchoolClass::class);
@@ -87,8 +90,9 @@ class User extends Authenticatable
 
     public function classes()
     {
-        return $this->belongsToMany(\App\Models\SchoolClass::class, 'class_user');
+        return $this->belongsToMany(SchoolClass::class, 'class_user');
     }
+
     public function level()
     {
         return $this->belongsTo(Level::class);
@@ -97,5 +101,24 @@ class User extends Authenticatable
     public function stream()
     {
         return $this->belongsTo(Stream::class);
+    }
+
+    // ========== RELATIONS ADMIN (Amie) ==========
+    // isVerified() est déjà fourni par MustVerifyEmailTrait
+
+    // ========== MÉTHODES UTILITAIRES ==========
+    public function getLevelAndStreamAttribute()
+    {
+        $level = $this->level?->name ?? 'Non défini';
+        $stream = $this->stream?->name ?? '';
+        return $stream ? $level . ' - ' . $stream : $level;
+    }
+
+    public function getAvatarUrlAttribute()
+    {
+        if ($this->photo) {
+            return Storage::url($this->photo);
+        }
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=4f46e5&color=fff&size=100';
     }
 }

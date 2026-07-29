@@ -32,7 +32,7 @@ class AuthenticatedSessionController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'admin') {
-            return redirect()->intended(route('admin.dashboard', absolute: false));
+            return redirect()->intended(route('dashboard', absolute: false));
         } elseif ($user->role === 'professeur') {
             return redirect()->intended(route('professeur.dashboard', absolute: false));
         } elseif ($user->role === 'etudiant') {

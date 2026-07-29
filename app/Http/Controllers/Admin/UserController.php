@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Level;
+use App\Models\Stream;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
-    // Liste de tous les utilisateurs (avec recherche + filtre par rôle)
     public function index(Request $request)
     {
         $query = User::query();
@@ -20,7 +22,7 @@ class UserController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
@@ -33,13 +35,14 @@ class UserController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
-    // Formulaire de création
     public function create()
     {
-        return view('admin.users.create');
+        $levels = Level::orderBy('order')->get();
+        $streams = Stream::orderBy('name')->get();
+
+        return view('admin.users.create', compact('levels', 'streams'));
     }
 
-    // Enregistrement d'un nouvel utilisateur
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -47,14 +50,32 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', Rule::in(['admin', 'professeur', 'etudiant'])],
             'password' => ['required', 'confirmed', Password::defaults()],
+            'level_id' => ['nullable', 'exists:levels,id'],
+            'stream_id' => ['nullable', 'exists:streams,id'],
         ]);
+
+        // Si le rôle n'est pas "etudiant", on force level_id et stream_id à null
+        if ($request->role !== 'etudiant') {
+            $validated['level_id'] = null;
+            $validated['stream_id'] = null;
+        }
+
+        // Si le niveau n'a pas de filière (4ème CEM), on force stream_id à null
+        if ($request->level_id) {
+            $level = Level::find($request->level_id);
+            if ($level && !$level->has_streams) {
+                $validated['stream_id'] = null;
+            }
+        }
 
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
             'password' => Hash::make($validated['password']),
-            'email_verified_at' => now(), // créé directement par l'admin, pas besoin de vérifier
+            'email_verified_at' => now(),
+            'level_id' => $validated['level_id'] ?? null,
+            'stream_id' => $validated['stream_id'] ?? null,
         ]);
 
         return redirect()
@@ -62,13 +83,14 @@ class UserController extends Controller
             ->with('success', 'Utilisateur créé avec succès.');
     }
 
-    // Formulaire d'édition
     public function edit(User $user)
     {
-        return view('admin.users.edit', compact('user'));
+        $levels = Level::orderBy('order')->get();
+        $streams = Stream::orderBy('name')->get();
+
+        return view('admin.users.edit', compact('user', 'levels', 'streams'));
     }
 
-    // Mise à jour
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
@@ -76,11 +98,29 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'role' => ['required', Rule::in(['admin', 'professeur', 'etudiant'])],
             'password' => ['nullable', 'confirmed', Password::defaults()],
+            'level_id' => ['nullable', 'exists:levels,id'],
+            'stream_id' => ['nullable', 'exists:streams,id'],
         ]);
+
+        // Si le rôle n'est pas "etudiant", on force level_id et stream_id à null
+        if ($request->role !== 'etudiant') {
+            $validated['level_id'] = null;
+            $validated['stream_id'] = null;
+        }
+
+        // Si le niveau n'a pas de filière (4ème CEM), on force stream_id à null
+        if ($request->level_id) {
+            $level = Level::find($request->level_id);
+            if ($level && !$level->has_streams) {
+                $validated['stream_id'] = null;
+            }
+        }
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->role = $validated['role'];
+        $user->level_id = $validated['level_id'] ?? null;
+        $user->stream_id = $validated['stream_id'] ?? null;
 
         if (!empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
@@ -93,11 +133,10 @@ class UserController extends Controller
             ->with('success', 'Utilisateur mis à jour avec succès.');
     }
 
-    // Suppression
     public function destroy(User $user)
     {
         // Sécurité : un admin ne peut pas se supprimer lui-même
-        if ($user->id === auth()->id()) {
+        if ($user->is(Auth::user())) {
             return redirect()
                 ->route('admin.users.index')
                 ->with('error', 'Vous ne pouvez pas supprimer votre propre compte.');

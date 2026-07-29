@@ -14,14 +14,33 @@ class VerifyEmailController extends Controller
      */
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return $this->redirectBasedOnRole($user);
         }
 
-        if ($request->user()->markEmailAsVerified()) {
-            event(new Verified($request->user()));
+        if ($user->markEmailAsVerified()) {
+            event(new Verified($user));
         }
 
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        return $this->redirectBasedOnRole($user);
+    }
+
+    /**
+     * Redirige l'utilisateur selon son rôle
+     */
+    protected function redirectBasedOnRole($user): RedirectResponse
+    {
+        if ($user->role === 'admin') {
+            return redirect()->intended(route('dashboard'));
+        } elseif ($user->role === 'professeur') {
+            return redirect()->intended(route('professeur.dashboard'));
+        } elseif ($user->role === 'etudiant') {
+            return redirect()->intended(route('etudiant.dashboard'));
+        }
+
+        // Par défaut
+        return redirect()->intended(route('dashboard'));
     }
 }

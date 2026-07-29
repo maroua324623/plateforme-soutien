@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Professeur\StudentController;
-use App\Http\Controllers\Professeur\DashboardController;
+use App\Http\Controllers\Professeur\DashboardController as ProfesseurDashboardController;
 use App\Http\Controllers\Professeur\VideoController;
 use App\Http\Controllers\Professeur\HomeworkController;
 use App\Http\Controllers\Professeur\SubmissionController;
@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\DashboardController as AdminDashboardController;  // ← ALIAS
 
 // ========== ROUTES ÉTUDIANT ==========
 use App\Http\Controllers\Etudiant\DashboardController as EtudiantDashboardController;
@@ -36,12 +37,12 @@ Route::get('/login', [AuthenticatedSessionController::class, 'create'])
 // ===== API (PUBLIC) =====
 Route::get('/api/levels/{level}/streams', [LevelController::class, 'streams'])->name('api.levels.streams');
 
-// ===== DASHBOARD =====
-Route::get('/dashboard', [DashboardController::class, 'index'])
+// ===== DASHBOARD ADMIN =====
+Route::get('/dashboard', [AdminDashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-// ===== PROFIL =====
+// ===== PROFIL (TOUS LES UTILISATEURS) =====
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -54,7 +55,7 @@ Route::middleware(['auth', 'role:professeur'])
     ->prefix('professeur')
     ->name('professeur.')
     ->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [ProfesseurDashboardController::class, 'index'])->name('dashboard');
         Route::get('/classes', function () {
             return redirect()->route('professeur.dashboard');
         })->name('classes.index');
@@ -78,9 +79,14 @@ Route::middleware(['auth', 'role:etudiant'])
         Route::post('/homeworks/{homework}/submit', [EtudiantHomeworkController::class, 'submit'])->name('homeworks.submit');
     });
 
-// ========== ROUTES ADMIN (Amie) ==========
+// ========== ROUTES ADMIN ==========
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('users', UserController::class);
+
+    // ===== PROFIL ADMIN =====
+    Route::get('/profile', [App\Http\Controllers\Admin\AdminProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [App\Http\Controllers\Admin\AdminProfileController::class, 'update'])->name('profile.update');
 });
 
 require __DIR__ . '/auth.php';
+

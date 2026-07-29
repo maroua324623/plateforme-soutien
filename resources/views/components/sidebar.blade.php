@@ -15,26 +15,17 @@
             </a>
         </li>
 
-        @if(auth()->user()->isAdmin())
+        @if (auth()->user()->isAdmin())
             <div class="sidebar-section-label">Administration</div>
             <li>
-                <a href="{{ route('admin.users.index') }}" class="sidebar-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                    <i class="bi bi-people-fill"></i> Utilisateurs
-                </a>
-            </li>
-            <li>
-                <a href="#" class="sidebar-link">
-                    <i class="bi bi-collection-play-fill"></i> Vidéos
-                </a>
-            </li>
-            <li>
-                <a href="#" class="sidebar-link">
-                    <i class="bi bi-journal-text"></i> Devoirs
+                <a href="{{ route('admin.users.index') }}"
+                    class="sidebar-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                    <i class="bi bi-people-fill"></i> Gestion des utilisateurs
                 </a>
             </li>
         @endif
 
-        @if(auth()->user()->isProfesseur())
+        @if (auth()->user()->isProfesseur())
             <div class="sidebar-section-label">Mon espace</div>
             <li>
                 <a href="#" class="sidebar-link">
@@ -53,7 +44,7 @@
             </li>
         @endif
 
-        @if(auth()->user()->isEtudiant())
+        @if (auth()->user()->isEtudiant())
             <div class="sidebar-section-label">Mon espace</div>
             <li>
                 <a href="#" class="sidebar-link">
@@ -74,7 +65,8 @@
 
         <div class="sidebar-section-label">Compte</div>
         <li>
-            <a href="{{ route('profile.edit') }}" class="sidebar-link {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
+            <a href="{{ auth()->user()->isAdmin() ? route('admin.profile.edit') : route('profile.edit') }}"
+                class="sidebar-link {{ request()->routeIs('profile.edit') || request()->routeIs('admin.profile.edit') ? 'active' : '' }}">
                 <i class="bi bi-person-gear"></i> Mon profil
             </a>
         </li>

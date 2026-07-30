@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Espace Étudiant')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -294,11 +294,11 @@
                 @php
                     $avatarUrl = auth()->user()->avatar
                         ? asset('storage/' . auth()->user()->avatar)
-                        : 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) . '&background=059669&color=fff&size=100';
+                        : 'https://ui-avatars.com/api/?name=' .
+                            urlencode(auth()->user()->name) .
+                            '&background=059669&color=fff&size=100';
                 @endphp
-                <img src="{{ $avatarUrl }}"
-                     class="avatar-xs"
-                     alt="Avatar">
+                <img src="{{ $avatarUrl }}" class="avatar-xs" alt="Avatar">
                 <span class="text-muted">{{ auth()->user()->name }}</span>
             </div>
         </div>

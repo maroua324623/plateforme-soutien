@@ -49,13 +49,17 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-
 // ========== ROUTES PROFESSEUR (Maroua) ==========
 Route::middleware(['auth', 'role:professeur'])
     ->prefix('professeur')
     ->name('professeur.')
     ->group(function () {
         Route::get('/dashboard', [ProfesseurDashboardController::class, 'index'])->name('dashboard');
+
+        // ===== CHUNKED UPLOAD =====
+        Route::post('/videos/chunk-upload', [App\Http\Controllers\ChunkedUploadController::class, 'uploadChunk'])
+            ->name('videos.chunk-upload');
+
         Route::get('/classes', function () {
             return redirect()->route('professeur.dashboard');
         })->name('classes.index');
@@ -89,4 +93,3 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 });
 
 require __DIR__ . '/auth.php';
-

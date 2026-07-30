@@ -56,17 +56,22 @@ class VideoController extends Controller
             'class_id'    => 'nullable|exists:school_classes,id',
             'level_id'    => 'nullable|exists:levels,id',
             'stream_id'   => 'nullable|exists:streams,id',
-            'video_file'  => 'required|file|mimetypes:video/mp4,video/quicktime,video/x-msvideo|max:204800',
+            'video_path'  => 'required|string',
         ]);
 
-        $path = $request->file('video_file')->store('videos', 'public');
+        if (
+            !Storage::disk('public')->exists($data['video_path'])
+            || !str_starts_with($data['video_path'], 'videos/')
+        ) {
+            return back()->withErrors(['video_path' => 'Fichier vidéo invalide.']);
+        }
 
         Video::create([
             'title'        => $data['title'],
             'description'  => $data['description'] ?? null,
             'class_id'     => $data['class_id'] ?? null,
             'professor_id' => Auth::id(),
-            'file_path'    => $path,
+            'file_path'    => $data['video_path'],
             'level_id'     => $data['level_id'] ?? null,
             'stream_id'    => $data['stream_id'] ?? null,
         ]);
@@ -95,10 +100,25 @@ class VideoController extends Controller
             'class_id'    => 'nullable|exists:school_classes,id',
             'level_id'    => 'nullable|exists:levels,id',
             'stream_id'   => 'nullable|exists:streams,id',
+            'video_path'  => 'nullable|string',  // ← CHUNKED UPLOAD
             'video_file'  => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/x-msvideo|max:204800',
         ]);
 
-        if ($request->hasFile('video_file')) {
+        // 1. Chunked upload (nouveau fichier via video_path)
+        if ($request->filled('video_path')) {
+            if ($video->file_path && Storage::disk('public')->exists($video->file_path)) {
+                Storage::disk('public')->delete($video->file_path);
+            }
+            if (
+                !Storage::disk('public')->exists($request->video_path)
+                || !str_starts_with($request->video_path, 'videos/')
+            ) {
+                return back()->withErrors(['video_path' => 'Fichier vidéo invalide.']);
+            }
+            $data['file_path'] = $request->video_path;
+        }
+        // 2. Upload direct (fallback)
+        elseif ($request->hasFile('video_file')) {
             if ($video->file_path && Storage::disk('public')->exists($video->file_path)) {
                 Storage::disk('public')->delete($video->file_path);
             }

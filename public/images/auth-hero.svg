@@ -1,0 +1,88 @@
+<svg width="900" height="1200" viewBox="0 0 900 1200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#123a8f"/>
+      <stop offset="55%" stop-color="#0D2B6B"/>
+      <stop offset="100%" stop-color="#081C4D"/>
+    </linearGradient>
+    <linearGradient id="boardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F2E6E"/>
+      <stop offset="100%" stop-color="#0A2158"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="1200" fill="url(#bgGrad)"/>
+
+  <!-- Tableau de mathématiques -->
+  <g opacity="0.9">
+    <rect x="90" y="120" width="420" height="290" rx="18" fill="url(#boardGrad)" stroke="#2C56AE" stroke-width="2"/>
+    <text x="120" y="200" font-family="Poppins, sans-serif" font-size="34" fill="#00D4FF">&#8730;x&#178;+y&#178;</text>
+    <text x="120" y="250" font-family="Poppins, sans-serif" font-size="30" fill="#FFFFFF" opacity="0.85">&#8721; f(x) dx</text>
+    <text x="120" y="300" font-family="Poppins, sans-serif" font-size="30" fill="#00D4FF" opacity="0.85">a&#178; + b&#178; = c&#178;</text>
+    <text x="120" y="350" font-family="Poppins, sans-serif" font-size="30" fill="#FFFFFF" opacity="0.7">&#960; = 3.14159...</text>
+  </g>
+
+  <!-- Personnage cartoon (placeholder géométrique) -->
+  <g transform="translate(560,430)">
+    <ellipse cx="80" cy="560" rx="150" ry="26" fill="#000000" opacity="0.15"/>
+    <!-- corps -->
+    <rect x="10" y="260" width="140" height="230" rx="60" fill="#006BFF"/>
+    <!-- tête -->
+    <circle cx="80" cy="180" r="95" fill="#FFD8B0"/>
+    <!-- cheveux -->
+    <path d="M -5 150 Q 80 40 165 150 Q 150 90 80 85 Q 10 90 -5 150 Z" fill="#2B1B12"/>
+    <!-- yeux regardant à droite -->
+    <circle cx="110" cy="185" r="9" fill="#17315D"/>
+    <circle cx="150" cy="185" r="9" fill="#17315D"/>
+    <!-- sourire -->
+    <path d="M 105 220 Q 130 240 155 218" stroke="#8A4B2E" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- bras tenant une craie -->
+    <rect x="140" y="300" width="90" height="26" rx="13" fill="#FFD8B0" transform="rotate(-18 140 300)"/>
+  </g>
+
+  <!-- ordinateur portable -->
+  <g transform="translate(120,520)" opacity="0.95">
+    <rect x="0" y="0" width="260" height="160" rx="12" fill="#0F2E6E" stroke="#2C56AE" stroke-width="2"/>
+    <rect x="14" y="14" width="232" height="132" rx="4" fill="#081C4D"/>
+    <rect x="-10" y="160" width="280" height="16" rx="8" fill="#123a8f"/>
+    <text x="130" y="90" font-family="Poppins, sans-serif" font-size="20" fill="#00D4FF" text-anchor="middle">f(x)</text>
+  </g>
+
+  <!-- livres -->
+  <g transform="translate(90,730)">
+    <rect x="0" y="0" width="180" height="26" rx="6" fill="#00D4FF"/>
+    <rect x="8" y="-24" width="164" height="24" rx="6" fill="#006BFF"/>
+    <rect x="16" y="-46" width="148" height="22" rx="6" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <!-- calculatrice -->
+  <g transform="translate(330,690)">
+    <rect x="0" y="0" width="90" height="120" rx="14" fill="#123a8f" stroke="#2C56AE" stroke-width="2"/>
+    <rect x="12" y="14" width="66" height="26" rx="6" fill="#00D4FF" opacity="0.85"/>
+    <g fill="#FFFFFF" opacity="0.8">
+      <circle cx="24" cy="66" r="7"/><circle cx="45" cy="66" r="7"/><circle cx="66" cy="66" r="7"/>
+      <circle cx="24" cy="88" r="7"/><circle cx="45" cy="88" r="7"/><circle cx="66" cy="88" r="7"/>
+      <circle cx="24" cy="106" r="7"/><circle cx="45" cy="106" r="7"/><circle cx="66" cy="106" r="7"/>
+    </g>
+  </g>
+
+  <!-- tasse -->
+  <g transform="translate(470,760)">
+    <path d="M0 0 h70 v40 a35 35 0 0 1 -70 0 Z" fill="#FFFFFF" opacity="0.9"/>
+    <path d="M70 8 q22 0 22 20 q0 20 -22 20" stroke="#FFFFFF" stroke-width="8" fill="none" opacity="0.9"/>
+  </g>
+
+  <!-- cahier -->
+  <g transform="translate(150,860)">
+    <rect x="0" y="0" width="150" height="100" rx="8" fill="#00D4FF" opacity="0.9"/>
+    <line x1="14" y1="20" x2="136" y2="20" stroke="#0D2B6B" stroke-width="3"/>
+    <line x1="14" y1="40" x2="136" y2="40" stroke="#0D2B6B" stroke-width="3"/>
+    <line x1="14" y1="60" x2="100" y2="60" stroke="#0D2B6B" stroke-width="3"/>
+  </g>
+
+  <!-- particules lumineuses -->
+  <circle cx="700" cy="150" r="5" fill="#00D4FF" opacity="0.7"/>
+  <circle cx="760" cy="260" r="3" fill="#FFFFFF" opacity="0.5"/>
+  <circle cx="640" cy="950" r="4" fill="#00D4FF" opacity="0.6"/>
+  <circle cx="80" cy="1000" r="3" fill="#FFFFFF" opacity="0.4"/>
+</svg>
